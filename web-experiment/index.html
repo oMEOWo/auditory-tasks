@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>听觉方向冲突与 N-back 任务</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">Web 行为实验</p>
+      <h1>听觉方向冲突任务 / N-back 任务</h1>
+    </div>
+    <div class="status-strip" aria-live="polite">
+      <span class="status-pill warn" id="audioStatus">音频未初始化</span>
+      <span class="status-pill" id="dataStatus">0 试次</span>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="panel rules-card">
+      <div class="section-title">
+        <h2>方向冲突任务规则说明书</h2>
+        <span>Auditory conflict</span>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-block">
+          <strong>任务目标</strong>
+          <p>听到“左”或“右”后，只判断声音来自左耳还是右耳，不判断词语内容。</p>
+        </div>
+        <div class="rule-block">
+          <strong>一致条件</strong>
+          <p>词语语义和声源方向一致，例如听到“左”且声音来自左耳。</p>
+        </div>
+        <div class="rule-block">
+          <strong>不一致条件</strong>
+          <p>词语语义和声源方向冲突，例如听到“左”但声音来自右耳。</p>
+        </div>
+        <div class="rule-block">
+          <strong>按键</strong>
+          <p>左耳按 F 或左箭头；右耳按 J 或右箭头。请尽量又快又准确。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel rules-card">
+      <div class="section-title">
+        <h2>N-back 任务规则说明书</h2>
+        <span>0 / 1 / 2-back</span>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-block">
+          <strong>0-back</strong>
+          <p>判断当前声音是否为目标“一”。如果是“一”按“是”，否则按“否”。</p>
+        </div>
+        <div class="rule-block">
+          <strong>1-back</strong>
+          <p>判断当前声音是否和前 1 个声音相同。相同按“是”，不同按“否”。</p>
+        </div>
+        <div class="rule-block">
+          <strong>2-back</strong>
+          <p>判断当前声音是否和前 2 个声音相同。相同按“是”，不同按“否”。</p>
+        </div>
+        <div class="rule-block">
+          <strong>按键</strong>
+          <p>否按 F 或左箭头；是按 J、右箭头或空格。请在反应窗内作答。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel task-card">
+      <div class="section-title">
+        <h2>方向冲突任务</h2>
+        <span>判断声源侧，忽略语义</span>
+      </div>
+      <p>声音语义为“左”或“右”，声音从左耳或右耳呈现。受试者只判断声音来自哪一侧。</p>
+      <div class="form-row">
+        <label>每条件正式试次
+          <input id="conflictTrialsPerCondition" type="number" min="2" max="80" step="2" value="32">
+        </label>
+        <label>练习试次
+          <input id="conflictPracticeTrials" type="number" min="4" max="40" step="2" value="12">
+        </label>
+      </div>
+      <div class="button-row">
+        <button id="startConflictCongruentPractice" type="button">一致练习</button>
+        <button id="startConflictIncongruentPractice" type="button">不一致练习</button>
+        <button id="startConflictFormal" type="button">方向冲突正式</button>
+      </div>
+    </section>
+
+    <section class="panel task-card">
+      <div class="section-title">
+        <h2>N-back 任务</h2>
+        <span>0 / 1 / 2-back</span>
+      </div>
+      <p>0-back 判断当前声音是否为目标“一”；1-back / 2-back 判断当前声音是否与前 1 个或前 2 个声音相同。</p>
+      <div class="form-row">
+        <label>正式试次
+          <input id="nbackTrials" type="number" min="8" max="120" step="2" value="30">
+        </label>
+        <label>练习试次
+          <input id="nbackPracticeTrials" type="number" min="6" max="40" step="2" value="12">
+        </label>
+      </div>
+      <div class="button-row">
+        <button id="start0BackPractice" type="button">0-back 练习</button>
+        <button id="start0BackFormal" type="button">0-back 正式</button>
+        <button id="start1BackPractice" type="button">1-back 练习</button>
+        <button id="start1BackFormal" type="button">1-back 正式</button>
+        <button id="start2BackPractice" type="button">2-back 练习</button>
+        <button id="start2BackFormal" type="button">2-back 正式</button>
+      </div>
+    </section>
+
+    <section class="panel control-card">
+      <div class="section-title">
+        <h2>运行与导出</h2>
+        <span id="sessionIdLabel"></span>
+      </div>
+      <div class="form-row">
+        <label>匿名编号
+          <input id="subjectId" type="text" autocomplete="off">
+        </label>
+        <label>反应窗（ms）
+          <input id="responseWindow" type="number" min="800" max="4000" step="50" value="2500">
+        </label>
+        <label>最短 RT（ms）
+          <input id="minRt" type="number" min="100" max="500" step="10" value="200">
+        </label>
+        <label>音量
+          <input id="volume" type="number" min="0" max="1" step="0.05" value="0.8">
+        </label>
+      </div>
+      <div class="button-row">
+        <button id="initAudioButton" type="button">初始化音频</button>
+        <button id="testAudioButton" type="button" disabled>测试声音</button>
+        <button id="exportButton" type="button" disabled>导出 Excel</button>
+        <button id="clearDataButton" type="button">清空本次数据</button>
+      </div>
+    </section>
+
+    <section class="task-stage" id="taskView" hidden>
+      <div class="task-topline">
+        <span id="blockLabel">Block</span>
+        <span id="taskProgress">0 / 0</span>
+      </div>
+      <div class="fixation" id="fixation">+</div>
+      <div class="task-message" id="taskMessage">准备开始</div>
+      <div class="response-map" id="responseMap"></div>
+      <div class="touch-response" id="responseButtons" aria-label="触屏反应按钮">
+        <button class="response-button" id="responseLeftButton" type="button" disabled>左</button>
+        <button class="response-button" id="responseRightButton" type="button" disabled>右</button>
+      </div>
+      <div class="button-row center">
+        <button id="abortButton" type="button">终止当前任务</button>
+      </div>
+    </section>
+
+    <section class="panel results-card">
+      <div class="section-title">
+        <h2>数据概览</h2>
+        <span id="lastRunLabel">尚未运行</span>
+      </div>
+      <div class="metrics-grid" id="metricsGrid"></div>
+      <div class="table-wrap">
+        <table class="data-table" id="recentTrialsTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>任务</th>
+              <th>阶段</th>
+              <th>条件</th>
+              <th>刺激</th>
+              <th>正确反应</th>
+              <th>按键反应</th>
+              <th>输入</th>
+              <th>RT(ms)</th>
+              <th>结果</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="audio-data.js?v=20260526-5" defer></script>
+  <script src="app.js?v=20260526-5" defer></script>
+</body>
+</html>
